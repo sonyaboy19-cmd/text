@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>text — Чтение</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f0f4f8;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            max-width: 820px;
+            width: 100%;
+            background: white;
+            border-radius: 28px;
+            padding: 30px 28px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+        }
+        h1 {
+            font-size: 26px;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        h1 small {
+            font-size: 15px;
+            font-weight: 400;
+            color: #5b6f82;
+        }
+        .subtitle {
+            color: #5b6f82;
+            font-size: 15px;
+            margin-bottom: 6px;
+        }
+        .text-block {
+            background: #f8faff;
+            border-radius: 18px;
+            padding: 22px 24px;
+            margin-bottom: 24px;
+            border-left: 5px solid #3b6ea5;
+            font-size: 18px;
+            line-height: 1.8;
+        }
+        .text-block .chinese {
+            font-size: 20px;
+            font-weight: 500;
+        }
+        .stats {
+            display: flex;
+            gap: 24px;
+            margin: 8px 0 22px 0;
+            font-size: 15px;
+            color: #1e2a3a;
+            flex-wrap: wrap;
+        }
+        .stats span {
+            background: #eef2f7;
+            padding: 4px 16px;
+            border-radius: 40px;
+        }
+        .block-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+        .block-nav button {
+            padding: 8px 18px;
+            border: 2px solid #d0d9e3;
+            background: transparent;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #1e2a3a;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .block-nav button.active {
+            background: #1e2a3a;
+            border-color: #1e2a3a;
+            color: white;
+        }
+        .block-nav button:hover:not(.active) {
+            background: #e6ecf3;
+        }
+
+        .exercise {
+            background: #f8faff;
+            border-radius: 18px;
+            padding: 22px 24px;
+            margin-bottom: 20px;
+            border-left: 5px solid #3b6ea5;
+        }
+        .exercise .q {
+            font-size: 17px;
+            font-weight: 500;
+            margin-bottom: 14px;
+            line-height: 1.6;
+        }
+        .exercise .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 6px;
+        }
+        .exercise .options button {
+            padding: 12px 24px;
+            border: 2px solid #d0d9e3;
+            background: white;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            flex: 1 0 auto;
+            min-width: 80px;
+        }
+        .exercise .options button:hover:not(.disabled) {
+            background: #e6ecf3;
+            border-color: #1e2a3a;
+        }
+        .exercise .options button.selected {
+            border-color: #1e2a3a;
+            background: #1e2a3a;
+            color: white;
+        }
+        .exercise .options button.correct-answer {
+            border-color: #1f8b4c;
+            background: #e1f5e8;
+            color: #0d5e2e;
+        }
+        .exercise .options button.wrong-answer {
+            border-color: #a12b2b;
+            background: #ffe9e9;
+            color: #a12b2b;
+        }
+        .exercise .options button.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        .exercise .btn-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+        .btn {
+            padding: 10px 26px;
+            border: none;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 15px;
+            background: #eef2f7;
+            color: #1e2a3a;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-primary {
+            background: #1e2a3a;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #2c3c50;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #d0d9e3;
+        }
+        .feedback {
+            margin-top: 14px;
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-weight: 500;
+            display: none;
+        }
+        .feedback.correct {
+            display: block;
+            background: #e1f5e8;
+            color: #0d5e2e;
+        }
+        .feedback.wrong {
+            display: block;
+            background: #ffe9e9;
+            color: #a12b2b;
+        }
+        .feedback .answer {
+            font-weight: 400;
+            margin-top: 4px;
+            color: #1e2a3a;
+        }
+        .footer-actions {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .reset-btn {
+            background: transparent;
+            border: none;
+            color: #7a8b9e;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .reset-btn:hover {
+            color: #1e2a3a;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 16px;
+            }
+            .exercise {
+                padding: 16px;
+            }
+            .exercise .options button {
+                padding: 10px 16px;
+                font-size: 15px;
+                min-width: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app">
+    <h1>
+        📖 text
+        <small>Чтение</small>
+    </h1>
+    <div class="subtitle">Прочитай текст и ответь на вопросы</div>
+
+    <!-- ТЕКСТ -->
+    <div class="text-block">
+        <div class="chinese">
+            阅读<br><br>
+            早上，我去超市。我要买一瓶水和一杯咖啡。我还要两个面包。<br><br>
+            — 这个鸡蛋多少钱？<br>
+            — 鸡蛋五块。<br>
+            — 我买六个鸡蛋。<br>
+            — 一共三十块。
+        </div>
+    </div>
+
+    <div class="stats">
+        <span>✅ <span id="correctCount">0</span></span>
+        <span>📝 <span id="totalCount">0</span></span>
+    </div>
+
+    <div class="block-nav" id="navBlocks"></div>
+    <div id="exercisesContainer"></div>
+
+    <div class="footer-actions">
+        <button class="reset-btn" id="resetProgress">♻️ Сбросить прогресс</button>
+        <span style="font-size:14px; color:#7a8b9e;">Нажми на правильный вариант</span>
+    </div>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    //  ДАННЫЕ
+    // --------------------------------------------------------------
+
+    // БЛОК 1: Вопросы по тексту
+    const block1 = {
+        id: 'block1',
+        label: '1️⃣ Вопросы по тексту',
+        type: 'choice',
+        exercises: [
+            { question: '我去哪儿？', correct: ['超市'], options: ['学校', '超市', '医院', '家'] },
+            { question: '我买什么？', correct: ['一瓶水、一杯咖啡和两个面包'], options: ['一瓶水和一杯咖啡', '一瓶水和两个面包', '一杯咖啡和两个面包', '一瓶水、一杯咖啡和两个面包'] },
+            { question: '我买几个面包？', correct: ['两个'], options: ['一个', '两个', '三个', '六个'] },
+            { question: '一个鸡蛋多少钱？', correct: ['五块卢布'], options: ['三块卢布', '四块美元', '五块卢布', '六块欧元'] },
+            { question: '我买几个鸡蛋？', correct: ['六个'], options: ['三个', '四个', '五个', '六个'] },
+            { question: '一共多少钱？', correct: ['三十块卢布'], options: ['二十块卢布', '二十五块美元', '三十块卢布', '三十五块欧元'] },
+            { question: '我去超市买什么？', correct: ['全部以上'], options: ['一瓶水', '一杯咖啡', '两个面包', '全部以上'] },
+            { question: '鸡蛋多少钱？', correct: ['五块卢布'], options: ['一块卢布', '五块卢布', '六块美元', '三十块欧元'] },
+            { question: '我买一瓶水和一杯咖啡，还要什么？', correct: ['两个面包'], options: ['三个鸡蛋', '两个面包', '六个鸡蛋', '一杯牛奶'] },
+            { question: '这个鸡蛋贵吗？', correct: ['不贵'], options: ['很贵', '不贵', '非常贵', '不知道'] }
+        ]
+    };
+
+    // БЛОК 2: Перевод на русский
+    const block2 = {
+        id: 'block2',
+        label: '2️⃣ Перевод на русский',
+        type: 'choice',
+        exercises: [
+            { question: '早上', correct: ['утром'], options: ['вечером', 'утром', 'днём', 'ночью'] },
+            { question: '超市', correct: ['магазин'], options: ['школа', 'больница', 'магазин', 'дом'] },
+            { question: '一瓶水', correct: ['одна бутылка воды'], options: ['одна бутылка воды', 'одна чашка воды', 'две бутылки воды', 'одна бутылка сока'] },
+            { question: '一杯咖啡', correct: ['одна чашка кофе'], options: ['одна бутылка кофе', 'одна чашка кофе', 'два кофе', 'одна чашка чая'] },
+            { question: '面包', correct: ['хлеб'], options: ['молоко', 'яйца', 'хлеб', 'вода'] },
+            { question: '鸡蛋', correct: ['яйца'], options: ['хлеб', 'яйца', 'мясо', 'рыба'] },
+            { question: '多少钱', correct: ['сколько стоит'], options: ['сколько стоит', 'сколько штук', 'сколько лет', 'сколько людей'] },
+            { question: '一共', correct: ['всего'], options: ['вместе', 'всего', 'один', 'каждый'] }
+        ]
+    };
+
+    // БЛОК 3: Перевод на китайский
+    const block3 = {
+        id: 'block3',
+        label: '3️⃣ Перевод на китайский',
+        type: 'choice',
+        exercises: [
+            { question: 'утром', correct: ['早上'], options: ['早上', '晚上', '中午', '今天'] },
+            { question: 'магазин', correct: ['超市'], options: ['学校', '医院', '超市', '家'] },
+            { question: 'хлеб', correct: ['面包'], options: ['水', '面包', '咖啡', '鸡蛋'] },
+            { question: 'яйца', correct: ['鸡蛋'], options: ['面包', '水', '鸡蛋', '咖啡'] },
+            { question: 'сколько стоит', correct: ['多少钱'], options: ['几个', '多少钱', '多少', '怎么'] },
+            { question: 'всего', correct: ['一共'], options: ['一共', '一起', '一样', '一点'] }
+        ]
+    };
+
+    // БЛОК 4: Пиньинь
+    const block4 = {
+        id: 'block4',
+        label: '4️⃣ Пиньинь',
+        type: 'choice',
+        exercises: [
+            { question: '超市', correct: ['chāoshì'], options: ['chāoshì', 'chāoshǐ', 'chāoshi', 'chàoshì'] },
+            { question: '咖啡', correct: ['kāfēi'], options: ['kāfēi', 'kāfěi', 'kāfèi', 'kǎfēi'] },
+            { question: '面包', correct: ['miànbāo'], options: ['miànbāo', 'miánbǎo', 'miànbǎo', 'miánbāo'] },
+            { question: '鸡蛋', correct: ['jīdàn'], options: ['jīdàn', 'jǐdàn', 'jīdān', 'jídàn'] },
+            { question: '多少钱', correct: ['duōshaoqián'], options: ['duōshaoqián', 'duōshǎoqián', 'duōshaoqiān', 'duōshàoqián'] },
+            { question: '一共', correct: ['yígòng'], options: ['yígòng', 'yīgòng', 'yǐgòng', 'yìgòng'] }
+        ]
+    };
+
+    // БЛОК 5: Вставь пропущенное слово
+    const block5 = {
+        id: 'block5',
+        label: '5️⃣ Вставь слово',
+        type: 'choice',
+        exercises: [
+            { question: '早上，我去 ______。', correct: ['超市'], options: ['学校', '超市', '医院', '家'] },
+            { question: '我要买一瓶水和一杯 ______。', correct: ['咖啡'], options: ['茶', '咖啡', '牛奶', '果汁'] },
+            { question: '我还要两个 ______。', correct: ['面包'], options: ['鸡蛋', '面包', '苹果', '水'] },
+            { question: '这个 ______ 多少钱？', correct: ['鸡蛋'], options: ['面包', '水', '鸡蛋', '咖啡'] },
+            { question: '鸡蛋 ______。', correct: ['五块'], options: ['三块', '四块', '五块', '六块'] },
+            { question: '我买 ______ 个鸡蛋。', correct: ['六'], options: ['三', '四', '五', '六'] },
+            { question: '一共 ______ 块。', correct: ['三十'], options: ['二十', '二十五', '三十', '三十五'] }
+        ]
+    };
+
+    // БЛОК 6: Правда / Ложь
+    const block6 = {
+        id: 'block6',
+        label: '6️⃣ Правда / Ложь',
+        type: 'choice',
+        exercises: [
+            { question: '我去学校。', correct: ['不对'], options: ['对', '不对'] },
+            { question: '我要买一瓶水。', correct: ['对'], options: ['对', '不对'] },
+            { question: '我要买一杯咖啡。', correct: ['对'], options: ['对', '不对'] },
+            { question: '我要买三个面包。', correct: ['不对'], options: ['对', '不对'] },
+            { question: '一个鸡蛋五块。', correct: ['对'], options: ['对', '不对'] },
+            { question: '我买六个鸡蛋。', correct: ['对'], options: ['对', '不对'] },
+            { question: '一共二十块。', correct: ['不对'], options: ['对', '不对'] }
+        ]
+    };
+
+    // БЛОК 7: Составь предложение
+    const block7 = {
+        id: 'block7',
+        label: '7️⃣ Составь предложение',
+        type: 'choice',
+        exercises: [
+            { question: '超市 / 去 / 我 / 早上', correct: ['早上我去超市。'], options: ['早上我去超市。', '我去早上超市。', '超市我去早上。', '早上超市我去。'] },
+            { question: '一瓶水 / 要买 / 我', correct: ['我要买一瓶水。'], options: ['我 一瓶水 要买。', '我要买一瓶水。', '要买 我 一瓶水。', '一瓶水 我 要买。'] },
+            { question: '两个面包 / 还要 / 我', correct: ['我还要两个面包。'], options: ['我 两个面包 还要。', '还要 我 两个面包。', '我还要两个面包。', '两个面包 我 还要。'] },
+            { question: '鸡蛋 / 五块 / 一个', correct: ['一个鸡蛋五块。'], options: ['鸡蛋 一个 五块。', '一个鸡蛋五块。', '五块 一个 鸡蛋。', '一个 五块 鸡蛋。'] },
+            { question: '六个鸡蛋 / 买 / 我', correct: ['我买六个鸡蛋。'], options: ['我 六个鸡蛋 买。', '买 我 六个鸡蛋。', '我买六个鸡蛋。', '六个鸡蛋 我 买。'] },
+            { question: '一共 / 三十块 / 鸡蛋', correct: ['鸡蛋一共三十块。'], options: ['鸡蛋一共三十块。', '一共 鸡蛋 三十块。', '三十块 鸡蛋 一共。', '鸡蛋 三十块 一共。'] }
+        ]
+    };
+
+    const blocks = [block1, block2, block3, block4, block5, block6, block7];
+
+    // --------------------------------------------------------------
+    //  СОСТОЯНИЕ
+    // --------------------------------------------------------------
+    let state = {
+        currentBlock: blocks[0].id,
+        answers: {},
+        feedback: {},
+        correctTotal: 0,
+        totalAnswered: 0
+    };
+
+    // --------------------------------------------------------------
+    //  РЕНДЕР
+    // --------------------------------------------------------------
+    function render() {
+        renderNav();
+        renderExercises();
+        updateStats();
+    }
+
+    function renderNav() {
+        const nav = document.getElementById('navBlocks');
+        nav.innerHTML = blocks.map(b =>
+            `<button class="${state.currentBlock === b.id ? 'active' : ''}" data-block="${b.id}">
+                ${b.label}
+            </button>`
+        ).join('');
+
+        nav.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.currentBlock = btn.dataset.block;
+                render();
+            });
+        });
+    }
+
+    function renderExercises() {
+        const container = document.getElementById('exercisesContainer');
+        const block = blocks.find(b => b.id === state.currentBlock);
+        if (!block) return;
+
+        container.innerHTML = block.exercises.map((ex, idx) => {
+            const key = `${block.id}-${idx}`;
+            const userAnswer = state.answers[key] || '';
+            const fb = state.feedback[key] || null;
+            return renderChoiceExercise(key, ex, userAnswer, fb);
+        }).join('');
+
+        attachEvents(block);
+    }
+
+    function renderChoiceExercise(key, ex, userAnswer, fb) {
+        const isAnswered = fb !== null;
+
+        let feedbackHTML = '';
+        if (fb === 'correct') {
+            feedbackHTML = `<div class="feedback correct">✅ Правильно!</div>`;
+        } else if (fb === 'wrong') {
+            feedbackHTML = `
+                <div class="feedback wrong">
+                    ❌ Неверно
+                    <div class="answer">👉 Правильный ответ: <strong>${ex.correct[0]}</strong></div>
+                </div>`;
+        }
+
+        let optionsHTML = ex.options.map(opt => {
+            let btnClass = '';
+            if (isAnswered) {
+                btnClass += ' disabled ';
+                if (opt === ex.correct[0]) btnClass += ' correct-answer ';
+                if (userAnswer === opt && opt !== ex.correct[0]) btnClass += ' wrong-answer ';
+                if (userAnswer === opt) btnClass += ' selected ';
+            }
+            return `<button class="${btnClass}" data-value="${opt}" ${isAnswered ? 'disabled' : ''}>${opt}</button>`;
+        }).join('');
+
+        return `
+            <div class="exercise" data-key="${key}">
+                <div class="q">${ex.question}</div>
+                <div class="options" data-key="${key}">${optionsHTML}</div>
+                ${feedbackHTML}
+            </div>
+        `;
+    }
+
+    function attachEvents(block) {
+        const container = document.getElementById('exercisesContainer');
+
+        container.querySelectorAll('.options').forEach(optContainer => {
+            const key = optContainer.dataset.key;
+            optContainer.querySelectorAll('button:not(.disabled)').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const value = btn.dataset.value;
+                    const ex = getExerciseByKey(key);
+                    if (!ex) return;
+                    state.answers[key] = value;
+                    const isCorrect = value === ex.correct[0];
+                    state.feedback[key] = isCorrect ? 'correct' : 'wrong';
+                    recalcStats();
+                    render();
+                });
+            });
+        });
+
+        // Кнопка "Показать ответ"
+        container.querySelectorAll('.exercise').forEach(exDiv => {
+            const key = exDiv.dataset.key;
+            const revealBtn = document.createElement('button');
+            revealBtn.className = 'btn btn-outline reveal-btn';
+            revealBtn.textContent = 'Показать ответ';
+            revealBtn.dataset.key = key;
+
+            const btnGroup = exDiv.querySelector('.btn-group');
+            if (btnGroup) {
+                btnGroup.appendChild(revealBtn);
+            } else {
+                const newBtnGroup = document.createElement('div');
+                newBtnGroup.className = 'btn-group';
+                exDiv.appendChild(newBtnGroup);
+                newBtnGroup.appendChild(revealBtn);
+            }
+
+            revealBtn.addEventListener('click', () => {
+                const ex = getExerciseByKey(key);
+                if (!ex) return;
+                state.answers[key] = ex.correct[0];
+                state.feedback[key] = 'correct';
+                recalcStats();
+                render();
+            });
+        });
+    }
+
+    function getExerciseByKey(key) {
+        const [blockId, idx] = key.split('-');
+        const block = blocks.find(b => b.id === blockId);
+        if (!block) return null;
+        return block.exercises[parseInt(idx)] || null;
+    }
+
+    function recalcStats() {
+        let correct = 0;
+        let answered = 0;
+        for (const [key, val] of Object.entries(state.feedback)) {
+            if (val === 'correct') correct++;
+            if (val !== null) answered++;
+        }
+        state.correctTotal = correct;
+        state.totalAnswered = answered;
+    }
+
+    function updateStats() {
+        document.getElementById('correctCount').textContent = state.correctTotal;
+        document.getElementById('totalCount').textContent = state.totalAnswered;
+    }
+
+    // --------------------------------------------------------------
+    //  СБРОС
+    // --------------------------------------------------------------
+    document.getElementById('resetProgress').addEventListener('click', () => {
+        if (confirm('Сбросить весь прогресс?')) {
+            state.answers = {};
+            state.feedback = {};
+            state.correctTotal = 0;
+            state.totalAnswered = 0;
+            render();
+        }
+    });
+
+    // --------------------------------------------------------------
+    //  ЗАПУСК
+    // --------------------------------------------------------------
+    render();
+</script>
+
+</body>
+</html>
